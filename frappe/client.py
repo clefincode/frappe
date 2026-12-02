@@ -11,6 +11,7 @@ from frappe import _
 from frappe.desk.reportview import validate_args
 from frappe.model.db_query import check_parent_permission
 from frappe.model.utils import is_virtual_doctype
+from frappe.rate_limiter import rate_limit
 from frappe.utils import attach_expanded_links, get_safe_filters
 from frappe.utils.deprecations import deprecated
 
@@ -79,8 +80,17 @@ def get_list(
 
 
 @frappe.whitelist()
+@rate_limit(limit=120, seconds=60)
 def get_count(doctype, filters=None, debug=False, cache=False):
-	return frappe.db.count(doctype, get_safe_filters(filters), debug, cache)
+	if doctype in {"Sessions", "__Auth"}:
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	# Count through the permission-aware list query, including row restrictions.
+	# Never share a cached total between users with different permissions.
+	rows = get_list(
+		doctype, filters=get_safe_filters(filters), fields=["count(distinct name) as total"],
+		limit_page_length=1,
+	)
+	return rows[0].total if rows else 0
 
 
 @frappe.whitelist()
@@ -135,7 +145,16 @@ def get_value(doctype, fieldname, filters=None, as_dict=True, debug=False, paren
 		filters = None
 
 	if frappe.get_meta(doctype).issingle:
-		value = frappe.db.get_values_from_single(fields, filters, doctype, as_dict=as_dict, debug=debug)
+		doc = frappe.get_doc(doctype)
+		doc.check_permission("read")
+		doc.apply_fieldlevel_read_permissions()
+		for field in fields:
+			df = doc.meta.get_field(field)
+			if not df or df.fieldtype == "Password":
+				frappe.throw(_("Not permitted"), frappe.PermissionError)
+		value = [frappe._dict({field: doc.get(field) for field in fields})] if as_dict else [
+			[doc.get(field) for field in fields]
+		]
 	else:
 		value = get_list(
 			doctype,
@@ -161,7 +180,13 @@ def get_single_value(doctype, field):
 	if not frappe.has_permission(doctype):
 		frappe.throw(_("No permission for {0}").format(_(doctype)), frappe.PermissionError)
 
-	return frappe.db.get_single_value(doctype, field)
+	doc = frappe.get_doc(doctype)
+	doc.check_permission("read")
+	df = doc.meta.get_field(field)
+	if not df or df.fieldtype == "Password":
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	doc.apply_fieldlevel_read_permissions()
+	return doc.get(field)
 
 
 @frappe.whitelist(methods=["POST", "PUT"])
@@ -336,7 +361,9 @@ def get_password(doctype: str, name: str, fieldname: str):
 	:param fieldname: `fieldname` of the password property
 	"""
 	frappe.only_for("System Manager")
-	return frappe.get_doc(doctype, name).get_password(fieldname)
+	doc = frappe.get_doc(doctype, name)
+	doc.check_permission("read")
+	return doc.get_password(fieldname)
 
 
 @frappe.whitelist()

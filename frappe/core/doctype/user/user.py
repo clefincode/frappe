@@ -815,6 +815,7 @@ def get_perm_info(role):
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=10, seconds=3600)
 def update_password(
     new_password: str, logout_all_sessions: int = 0, key: str | None = None, old_password: str | None = None
 ):

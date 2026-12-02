@@ -129,6 +129,18 @@ def validate_fields(data):
 
 
 def validate_filters(data, filters):
+	# Filtering a hidden value leaks it through counts and existence queries.
+	def check_filter_access(meta, fieldname):
+		df = meta.get_field(fieldname)
+		if not df:
+			raise_invalid_field(fieldname)
+		if df.fieldtype == "Password" or fieldname in {
+			"sid", "reset_password_key", "api_secret", "verification_code",
+		} or (meta.name == "CiC PORTAL Invitation" and fieldname == "key"):
+			frappe.throw(_("Not permitted"), frappe.PermissionError)
+		if df.get("permlevel") and df.permlevel not in meta.get_permlevel_access(parenttype=data.doctype):
+			frappe.throw(_("Not permitted"), frappe.PermissionError)
+
 	if isinstance(filters, list):
 		# filters as list
 		for condition in filters:
@@ -140,6 +152,7 @@ def validate_filters(data, filters):
 				meta, df = get_meta_and_docfield(fieldname, data)
 				if not df:
 					raise_invalid_field(condition[0])
+				check_filter_access(meta, df.fieldname)
 			else:
 				# [doctype, fieldname, condition, value]
 				fieldname = condition[1]
@@ -148,6 +161,7 @@ def validate_filters(data, filters):
 				meta = frappe.get_meta(condition[0])
 				if not meta.get_field(fieldname):
 					raise_invalid_field(fieldname)
+				check_filter_access(meta, fieldname)
 
 	else:
 		for fieldname in filters:
@@ -156,6 +170,7 @@ def validate_filters(data, filters):
 			meta, df = get_meta_and_docfield(fieldname, data)
 			if not df:
 				raise_invalid_field(fieldname)
+			check_filter_access(meta, df.fieldname)
 
 
 def setup_group_by(data):
