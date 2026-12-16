@@ -9,6 +9,7 @@
   "is_disabled",
   "page_title",
   "company_introduction",
+  "company_introduction_ar",
   "sb0",
   "company_history_heading",
   "company_history",
@@ -81,9 +82,15 @@
    "default": "1",
    "fieldname": "is_disabled",
    "fieldtype": "Check",
-   "label": "Disabled"
+   "label": "Disabled",
+   "description": "Introduce your company to the website visitor.",
+   "fieldname": "company_introduction_ar",
+   "fieldtype": "Text Editor",
+   "in_list_view": 1,
+   "label": "Company Introduction Ar"
   }
  ],
+ "grid_page_length": 50,
  "icon": "fa fa-group",
  "idx": 1,
  "index_web_pages_for_search": 1,
@@ -106,7 +113,7 @@
   }
  ],
  "row_format": "Dynamic",
- "sort_field": "creation",
+ "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
  "track_changes": 1

@@ -477,6 +477,8 @@ class NotificationsView extends BaseNotificationsView {
 			this.settings.seen = 0;
 			this.update_count_badge(this.unread_count + 1);
 			this.update_dropdown();
+			var audio = new Audio('/files/Sound 01.mp3');  
+        	audio.play().catch(err => console.log("Audio play failed:", err));
 		});
 
 		frappe.realtime.on("indicator_hide", () => {

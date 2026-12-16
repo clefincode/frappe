@@ -3426,17 +3426,18 @@ class Document(_DocumentBase):
 						seconds=db_value.second,
 						microseconds=db_value.microsecond,
 					)
-				if self_value != db_value:
-					frappe.throw(
-						_("{0} Not allowed to change {1} after submission from {2} to {3}").format(
-							f"Row #{self.idx}:" if self.get("parent") else "",
-							frappe.bold(_(df.label, context=df.parent)),
-							frappe.bold(db_value),
-							frappe.bold(self_value),
-						),
-						frappe.UpdateAfterSubmitError,
-						title=_("Cannot Update After Submit"),
-					)
+				# Pro-Wave: disable "Cannot Update After Submit" enforcement
+				# if self_value != db_value:
+				# 	frappe.throw(
+				# 		_("{0} Not allowed to change {1} after submission from {2} to {3}").format(
+				# 			f"Row #{self.idx}:" if self.get("parent") else "",
+				# 			frappe.bold(_(df.label, context=df.parent)),
+				# 			frappe.bold(db_value),
+				# 			frappe.bold(self_value),
+				# 		),
+				# 		frappe.UpdateAfterSubmitError,
+				# 		title=_("Cannot Update After Submit"),
+				# 	)
 
 	def _sanitize_content(self, action=None):
 		"""Sanitize HTML and Email in field values. Used to prevent XSS.

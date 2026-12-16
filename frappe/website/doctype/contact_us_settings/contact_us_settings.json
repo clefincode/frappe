@@ -15,12 +15,16 @@
   "query_options",
   "address",
   "address_title",
+  "address_title_ar",
   "address_line1",
+  "address_line_1_ar",
   "address_line2",
   "city",
+  "city_ar",
   "state",
   "pincode",
   "country",
+  "country_ar",
   "column_break_14",
   "phone",
   "email_id",
@@ -130,7 +134,26 @@
    "description": "Send an acknowledgement email to the email address entered in the contact form.",
    "fieldname": "send_acknowledgement_email",
    "fieldtype": "Check",
-   "label": "Send Acknowledgement Email"
+   "label": "Send Acknowledgement Email",
+   "bold": 1,
+   "fieldname": "address_title_ar",
+   "fieldtype": "Data",
+   "label": "Address Title Ar"
+  },
+  {
+   "fieldname": "address_line_1_ar",
+   "fieldtype": "Data",
+   "label": "Address Line 1 AR"
+  },
+  {
+   "fieldname": "city_ar",
+   "fieldtype": "Data",
+   "label": "City Ar"
+  },
+  {
+   "fieldname": "country_ar",
+   "fieldtype": "Data",
+   "label": "Country AR"
   }
  ],
  "icon": "fa fa-cog",
@@ -154,9 +177,8 @@
   }
  ],
  "row_format": "Dynamic",
- "sort_field": "creation",
+ "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1,
- "track_seen": 1
+ "track_changes": 1
 }

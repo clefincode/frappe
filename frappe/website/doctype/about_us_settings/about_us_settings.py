@@ -21,6 +21,7 @@ class AboutUsSettings(Document):
 		company_history: DF.Table[CompanyHistory]
 		company_history_heading: DF.Data | None
 		company_introduction: DF.TextEditor | None
+		company_introduction_ar: DF.TextEditor | None
 		footer: DF.TextEditor | None
 		is_disabled: DF.Check
 		page_title: DF.Data | None

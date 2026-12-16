@@ -18,9 +18,13 @@ class ContactUsSettings(Document):
 
 		address_line1: DF.Data | None
 		address_line2: DF.Data | None
+		address_line_1_ar: DF.Data | None
 		address_title: DF.Data | None
+		address_title_ar: DF.Data | None
 		city: DF.Data | None
+		city_ar: DF.Data | None
 		country: DF.Data | None
+		country_ar: DF.Data | None
 		email_id: DF.Data | None
 		forward_to_email: DF.Data | None
 		heading: DF.Data | None

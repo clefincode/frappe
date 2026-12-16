@@ -10,6 +10,7 @@
  "field_order": [
   "user_details_tab",
   "enabled",
+  "is_verified",
   "section_break_3",
   "email",
   "first_name",
@@ -897,7 +898,10 @@
    "default": "1",
    "fieldname": "form_navigation_buttons",
    "fieldtype": "Check",
-   "label": "Show navigation buttons"
+   "label": "Show navigation buttons",
+   "fieldname": "is_verified",
+   "fieldtype": "Check",
+   "label": "Is Verified"
   }
  ],
  "icon": "user-round",
