@@ -4,6 +4,43 @@ frappe.pages["backups"].on_page_load = function (wrapper) {
 		title: __("Download Backups"),
 		single_column: true,
 	});
+	page.add_inner_button(__("Create Database Backup"), function() {
+		frappe.confirm(
+			__("Do you want to create a new Database Backup now?"),
+			() => {
+				frappe.show_alert({
+					message: __("Creating database backup... This may take a while."),
+					indicator: "blue"
+				});
+
+				frappe.call({
+					method: "kensingtonbn.www.api.api.create_database_backup",
+					callback: function(r) {
+						if (r.message && r.message.status === "success") {
+							frappe.show_alert({
+								message: __("Database backup created successfully!"),
+								indicator: "green"
+							});
+							setTimeout(() => location.reload(), 1500);
+						} else {
+							frappe.msgprint({
+								title: __("Warning"),
+								indicator: "orange",
+								message: r.message?.message || __("Backup completed with unknown status.")
+							});
+						}
+					},
+					error: function(r) {
+						frappe.msgprint({
+							title: __("Error"),
+							indicator: "red",
+							message: r.message || __("Backup failed. Please check the error log.")
+						});
+					}
+				});
+			}
+		);
+	}).addClass("btn-primary");
 
 	page.add_inner_button(__("Set Number of Backups"), function () {
 		frappe.set_route("Form", "System Settings").then(() => {

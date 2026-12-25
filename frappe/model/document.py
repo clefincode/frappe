@@ -976,6 +976,20 @@ class Document(BaseDocument):
 
 		if cancelled_links:
 			msg = ", ".join(each[2] for each in cancelled_links)
+			frappe.log_error(
+				title="Cancelled Link Validation Error",
+				message=f"""
+			DocType: {self.doctype}
+			DocName: {self.name}
+			Action: {self._action}
+
+			Cancelled Links:
+			{cancelled_links}
+
+			Traceback:
+			{frappe.get_traceback()}
+			"""
+			)
 			frappe.throw(_("Cannot link cancelled document: {0}").format(msg), frappe.CancelledLinkError)
 
 	def get_all_children(self, parenttype=None) -> list["Document"]:
